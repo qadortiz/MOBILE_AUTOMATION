@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+package-lock.json
+yarn.lock
+
+# Environment variables
+.env
+
+# Test artifacts
+screenshots/
+videos/
+reports/
+logs/
+allure-results/
+allure-report/
+dist/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Appium
+.appium/
+
+# TypeScript
+*.tsbuildinfo
