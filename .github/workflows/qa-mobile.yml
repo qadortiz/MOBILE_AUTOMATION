@@ -1,0 +1,65 @@
+name: QA Mobile Automation
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: 'Suite a ejecutar'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - login
+          - register
+
+jobs:
+  qa-mobile:
+    name: 🤖 Patter Mobile — Android / BrowserStack
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run all tests
+        if: ${{ github.event.inputs.suite == 'all' }}
+        env:
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          MOBILE_EMAIL: ${{ secrets.MOBILE_EMAIL }}
+          MOBILE_PASSWORD: ${{ secrets.MOBILE_PASSWORD }}
+        run: npx wdio run ./config/wdio.conf.ts --format json:reports/mobile-report.json
+
+      - name: Run login tests only
+        if: ${{ github.event.inputs.suite == 'login' }}
+        env:
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          MOBILE_EMAIL: ${{ secrets.MOBILE_EMAIL }}
+          MOBILE_PASSWORD: ${{ secrets.MOBILE_PASSWORD }}
+        run: npx wdio run ./config/wdio.conf.ts --cucumberOpts.tags="@login"
+
+      - name: Run register tests only
+        if: ${{ github.event.inputs.suite == 'register' }}
+        env:
+          BROWSERSTACK_USERNAME: ${{ secrets.BROWSERSTACK_USERNAME }}
+          BROWSERSTACK_ACCESS_KEY: ${{ secrets.BROWSERSTACK_ACCESS_KEY }}
+          MOBILE_EMAIL: ${{ secrets.MOBILE_EMAIL }}
+          MOBILE_PASSWORD: ${{ secrets.MOBILE_PASSWORD }}
+        run: npx wdio run ./config/wdio.conf.ts --cucumberOpts.tags="@register"
+
+      - name: Upload mobile report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-report-mobile
+          path: reports/
